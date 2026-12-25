@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     pdf=tailor(ls,j,d/'sample')
     browser=pw.chromium.launch()
     ctx=browser.new_context(service_workers='block')
-    ctx.route('**/*',lambda route:route.fulfill(status=200,content_type='text/html',body=HTML) if route.request.url==jobs.target(j) else route.abort())
+    ctx.route('**/*',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=HTML) if route.request.url==jobs.target(j) else route.abort())
     page=ctx.new_page()
     button=form(page,j,ls,pdf,{})
     send(page,button,test,j)

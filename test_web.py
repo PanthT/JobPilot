@@ -31,9 +31,17 @@ for i,word in [(2,'web applications'),(4,'Pulumi'),(8,'Playwright'),(9,'Namicsof
     assert word in bullets[i-1],bullets[i-1]
 j=jobs.Job('lever','demo','Demo','abc','Junior QA Engineer','Toronto','Remote','','QA automation with Python')
 with patch('local_ai.client') as mock, tempfile.TemporaryDirectory() as d:
-    mock.return_value.invoke.return_value=SimpleNamespace(content='{"rank":[8,12],"review":false}')
+    invoke=mock.return_value.invoke
+    valid=SimpleNamespace(content='{"rank":[8,12],"review":false}')
+    invoke.side_effect=[SimpleNamespace(content=''),valid]
     j._facts,review=local_ai.rank('custom',j,facts)
-    assert not review
+    assert not review and invoke.call_count==2
+    assert invoke.call_args.kwargs['reasoning'] is False
+    assert invoke.call_args.kwargs['format']['properties']['rank']['items']['enum']==list(facts)
+    invoke.side_effect=[SimpleNamespace(content='{"rank":[8,8],"review":false}')]*2
+    try:local_ai.rank('custom',j,facts)
+    except ValueError as error:assert 'Rules only' in str(error)
+    else:raise AssertionError('Accepted duplicate selections')
     pdf=jobs.tailor(ls,j,Path(d))
     result=[b for _,bs in jobs.structure(jobs.lines(pdf)) for b in bs]
     assert len(result)==41 and 'OpenGear' in result[12] and 'Namicsoft' in result[8]

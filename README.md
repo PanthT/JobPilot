@@ -1,10 +1,46 @@
 # JobPilot · local Canadian application dashboard
 
-Double-click **Start.command** on macOS. If Finder does not launch the file, open Terminal in this folder and run `bash Start.command`. Use Python 3.12, or a supported Python 3.11+ installation, and [Ollama](https://ollama.com/download/mac). First launch needs internet access for Python packages and Chromium. It runs isolated tests before opening http://127.0.0.1:8765. The tests simulate submission to a fake company and never send an application. Keep the Terminal window open. Use Stop in the dashboard before quitting with Control-C.
+## Quick start on macOS
+
+Use Python 3.11 or newer. Python 3.12 is recommended.
+
+### 1. Start JobPilot
+
+Double-click **Start.command** in Finder, or open the VS Code terminal in the JobPilot folder and run:
+
+```bash
+bash Start.command
+```
+
+The first launch needs internet access to install Python packages and Chromium. The launcher runs isolated tests that simulate a submission to a fake company. They never send a real application.
+
+### 2. Open the dashboard
+
+Keep the terminal open. If the dashboard doesn't open automatically, visit [http://127.0.0.1:8765](http://127.0.0.1:8765). Opening `index.html` directly won't connect to the local server.
+
+### 3. Test the application
+
+1. Set **Workflow** to **Offline self-check**, **Résumé engine** to **Rules only**, and **Frequency** to **Run once**.
+2. Click the start button and check **Run activity** for the result.
+3. Once the check passes, switch to **Search only** and click **Start search**. This mode doesn't submit applications.
+
+### 4. Enable local AI (optional)
+
+Install and open [Ollama](https://ollama.com/download/mac). In a second terminal, download a model:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+In the dashboard, click **Refresh models**, select **qwen2.5:7b** under **Résumé engine**, then click **Test model**. You can keep using **Rules only** without Ollama.
+
+### 5. Stop JobPilot
+
+If a run or schedule is active, click **Stop** and wait for the run to finish. Then press **Ctrl+C** in the terminal running JobPilot. Closing the browser leaves the server running.
 
 ## Choose an engine
 
-Start with **Offline self-check**. Then select an installed model, click **Test model** and run **Search only**. The picker reads installed local tags from Ollama. If none appear, open Ollama, pull one model in Terminal and click **Refresh models**. No API key, model subscription or Codex session is needed.
+The model picker lists models installed in Ollama. No API key, model subscription or Codex session is needed.
 
 | Optional model | Terminal command |
 | --- | --- |

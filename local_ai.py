@@ -36,5 +36,20 @@ def rank(name,job,choices):
             'not shown. Do not add any facts or give advice.')
     data={'title':job.role,'location':job.location,'description':job.text[:8500],
           'facts':{k:v[2] for k,v in choices.items()}}
-    result=client(name).invoke([('system',prompt),('human',json.dumps(data))])
-    return validate(result.content,choices)
+    count=min(2,len(choices))
+    schema={'type':'object','required':['rank','review'],'additionalProperties':False,
+            'properties':{'review':{'type':'boolean'},
+                          'rank':{'type':'array','minItems':count,'maxItems':count,
+                                  'items':{'type':'integer','enum':list(choices)}}}}
+    messages=[('system',prompt),('human',json.dumps(data))]
+    model=client(name)
+    for attempt in range(2):
+        result=model.invoke(messages,format=schema,reasoning=False)
+        try:
+            return validate(result.content,choices)
+        except (ValueError,TypeError):
+            if attempt:
+                raise ValueError(f'{name} returned invalid résumé selections twice. '
+                                 'Try another model or Rules only.') from None
+            messages.append(('human',f'Return JSON with review and exactly {count} distinct '
+                             f'rank IDs from {list(choices)}.'))
